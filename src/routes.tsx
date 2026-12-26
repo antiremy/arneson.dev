@@ -1,14 +1,31 @@
 import type { RouteObject } from "react-router";
 import { siteDescription, type PageMeta } from "./metadata";
 import Home from "./pages/home";
+import Homelab from "./pages/homelab";
 import NotFound from "./pages/notFound";
-import ProjectLayout from "./pages/projects/layout";
 import Monitr from "./pages/projects/monitr";
 import { projectMeta } from "./pages/projects/projects";
 import Wrath from "./pages/projects/wrath";
 import Root from "./pages/root";
+import Writing from "./pages/writing";
+import PostPage from "./pages/writing/post";
+import { postPath, posts } from "./data/posts";
+import Layout from "./ui/layout";
 
 const homeMeta: PageMeta = { description: siteDescription, path: "/" };
+
+const homelabMeta: PageMeta = {
+  title: "Homelab",
+  description:
+    "The network, local AI rig and storage server in my homelab, and what they run.",
+  path: "/homelab",
+};
+
+const writingMeta: PageMeta = {
+  title: "Writing",
+  description: "Notes on things I've built, broken or moved.",
+  path: "/writing",
+};
 
 export const notFoundMeta: PageMeta = {
   title: "404: This page could not be found.",
@@ -21,15 +38,27 @@ export const routes: RouteObject[] = [
   {
     Component: Root,
     children: [
-      { index: true, Component: Home, handle: homeMeta },
       {
-        Component: ProjectLayout,
+        Component: Layout,
         children: [
+          { index: true, Component: Home, handle: homeMeta },
+          { path: "homelab", Component: Homelab, handle: homelabMeta },
           { path: "monitr", Component: Monitr, handle: projectMeta("monitr") },
           { path: "wrath", Component: Wrath, handle: projectMeta("wrath") },
+          { path: "writing", Component: Writing, handle: writingMeta },
+          // One route per post, so each carries its own metadata.
+          ...posts.map((post) => ({
+            path: postPath(post).slice(1),
+            element: <PostPage post={post} />,
+            handle: {
+              title: post.title,
+              description: post.excerpt || writingMeta.description,
+              path: postPath(post),
+            } satisfies PageMeta,
+          })),
+          { path: "*", Component: NotFound, handle: notFoundMeta },
         ],
       },
-      { path: "*", Component: NotFound, handle: notFoundMeta },
     ],
   },
 ];

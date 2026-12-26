@@ -51,9 +51,17 @@ ENV CI=true
 # .github/workflows/deploy.yml) before this image is ever built, so they are
 # not repeated here.
 
+# The posts come from Ghost during the build, which Docker's layer cache can't
+# see. The deploy workflow passes a new value every run so they are always
+# fetched fresh.
+ARG CONTENT_REVISION
+
 # Produces dist/client (prerendered pages and assets) and dist/server (a
-# single dependency-free index.js bundle).
-RUN corepack enable pnpm && pnpm build
+# single dependency-free index.js bundle). Without the secret the site builds
+# with no posts.
+RUN --mount=type=secret,id=ghost_content_api_key,env=GHOST_CONTENT_API_KEY \
+  echo "content revision: ${CONTENT_REVISION}" && \
+  corepack enable pnpm && pnpm build
 
 # ============================================
 # Stage 3: Run

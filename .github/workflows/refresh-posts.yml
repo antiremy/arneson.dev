@@ -1,0 +1,55 @@
+name: Refresh posts
+
+# Ghost's webhooks can't start a GitHub workflow themselves: they can't send
+# the token GitHub requires. Instead this compares Ghost's posts with the ones
+# the live site was built from, and redeploys when they differ. To publish
+# right away, run the deploy workflow by hand.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+concurrency: refresh-posts
+
+jobs:
+  refresh:
+    runs-on: self-hosted
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Redeploy if the posts changed
+        env:
+          GHOST_CONTENT_API_KEY: ${{ secrets.GHOST_CONTENT_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DEPLOY_RUNS: ${{ github.api_url }}/repos/${{ github.repository }}/actions/workflows/deploy.yml
+        run: |
+          if [ -z "$GHOST_CONTENT_API_KEY" ]; then
+            echo "GHOST_CONTENT_API_KEY is not set; nothing to check"
+            exit 0
+          fi
+
+          published=$(node scripts/fetch-posts.mjs --revision)
+          # A 404 means the live site was built without posts.
+          live=$(curl -fsS --max-time 15 https://arneson.dev/posts-revision.txt || true)
+          if [ "$published" = "$live" ]; then
+            echo "The live site is up to date"
+            exit 0
+          fi
+
+          # -f fails the step if GitHub refuses the request.
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d '{"ref":"main"}' \
+            "$DEPLOY_RUNS/dispatches"
+          echo "Posts changed; deploy started"

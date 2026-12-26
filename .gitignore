@@ -27,3 +27,8 @@ dist
 *.tsbuildinfo
 .playwright-mcp
 .opencode
+
+# Written by scripts/fetch-posts.mjs
+/content
+/public/blog-images
+/public/posts-revision.txt

@@ -23,6 +23,12 @@ export function Head({ meta }: { meta: PageMeta }) {
       ) : (
         <link rel="canonical" href={url} />
       )}
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={siteName}
+        href="/rss.xml"
+      />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={meta.description} />
       <meta property="og:url" content={url} />

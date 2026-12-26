@@ -41,7 +41,7 @@ export default function ClickableImage(props: {
         ref={triggerRef}
         type="button"
         onClick={() => setShowOriginal(true)}
-        className="relative z-0 cursor-pointer"
+        className="block w-full cursor-pointer"
         aria-label={`Enlarge ${props.alt}`}
       >
         <img
@@ -50,7 +50,7 @@ export default function ClickableImage(props: {
           height={props.src.height}
           loading="lazy"
           decoding="async"
-          className="hover:drop-shadow-glow h-auto max-h-96 w-auto max-w-96 rounded-md drop-shadow-none transition"
+          className="h-auto w-full"
           alt={props.alt + " thumbnail"}
         />
       </button>
@@ -61,7 +61,7 @@ export default function ClickableImage(props: {
           aria-modal="true"
           aria-label={props.alt}
           tabIndex={-1}
-          className="fixed top-0 left-0 z-40 flex h-full w-screen items-center justify-center overflow-hidden bg-black/65 outline-none"
+          className="fixed top-0 left-0 z-10 flex h-full w-screen items-center justify-center overflow-hidden bg-black/65 outline-none"
           onClick={() => setShowOriginal(false)}
         >
           <img

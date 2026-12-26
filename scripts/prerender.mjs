@@ -7,7 +7,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 const clientDir = new URL("../dist/client/", import.meta.url);
 const ssrDir = new URL("../dist/ssr/", import.meta.url);
 
-const { pages, render, sitemapXml } = await import(
+const { pages, render, rssXml, sitemapXml } = await import(
   new URL("entry-server.js", ssrDir).href
 );
 const template = await readFile(new URL("index.html", clientDir), "utf8");
@@ -29,4 +29,5 @@ for (const { path, file } of pages) {
 }
 
 await writeFile(new URL("sitemap.xml", clientDir), sitemapXml());
+await writeFile(new URL("rss.xml", clientDir), rssXml());
 await rm(ssrDir, { recursive: true, force: true });

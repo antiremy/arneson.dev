@@ -5,20 +5,24 @@ import {
   StaticRouterProvider,
 } from "react-router";
 import { Head } from "./head";
+import { postPath, posts } from "./data/posts";
 import { siteUrl, type PageMeta } from "./metadata";
 import { projects } from "./pages/projects/projects";
 import { notFoundMeta, routes } from "./routes";
 
+export { rssXml } from "./rss";
 export { sitemapXml } from "./sitemap";
 
 // Build-time only: scripts/prerender.mjs renders each of these into its own
 // HTML file, which the runtime server then serves as-is.
 export const pages = [
   { path: "/", file: "index.html" },
-  ...Object.keys(projects).map((slug) => ({
-    path: `/${slug}`,
-    file: `${slug}/index.html`,
-  })),
+  ...[
+    "/homelab",
+    "/writing",
+    ...Object.keys(projects).map((slug) => `/${slug}`),
+    ...posts.map(postPath),
+  ].map((path) => ({ path, file: `${path.slice(1)}/index.html` })),
   { path: notFoundMeta.path, file: "404.html" },
 ];
 

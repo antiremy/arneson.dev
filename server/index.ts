@@ -35,7 +35,7 @@ const CONTENT_TYPES: Record<string, string> = {
 // Applied to every response. The analytics origin serves Umami's tracker and
 // session recorder; the recorder posts from a blob: worker. The cloudflareinsights
 // origins are for the beacon Cloudflare injects at the edge. style-src-attr
-// allows the style="" attributes React prerenders (see ui/header/clock.tsx).
+// allows the style="" attributes React prerenders (see ui/timeline.tsx).
 const SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": [
     "default-src 'self'",
@@ -177,8 +177,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
   const file = await findFile(pathname);
   if (file) {
-    // Vite content-hashes everything under /assets, so those never change.
-    const cacheControl = pathname.startsWith("/assets/")
+    // Everything under /assets (Vite) and /blog-images (fetch-posts.mjs) is
+    // named by content hash, so those never change.
+    const cacheControl = /^\/(?:assets|blog-images)\//.test(pathname)
       ? "public, max-age=31536000, immutable"
       : "public, max-age=0, must-revalidate";
     sendFile(req, res, file, 200, cacheControl);

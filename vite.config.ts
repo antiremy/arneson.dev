@@ -58,10 +58,8 @@ function analytics(): Plugin {
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [tailwindcss(), react(), imagetools(), weatherApi(), analytics()],
-  resolve: {
-    // weather-react-icons pins React 17 as a regular dependency; without this
-    // its icons are built against a second copy of React and fail to render.
-    dedupe: ["react", "react-dom"],
+  define: {
+    __BUILD_MONTH__: JSON.stringify(new Date().toISOString().slice(0, 7)),
   },
   build: {
     // The server bundle overrides this with --outDir dist/server.
