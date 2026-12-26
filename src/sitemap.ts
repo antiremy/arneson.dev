@@ -15,12 +15,6 @@ const entries = [
     priority: 1,
   },
   {
-    path: "/work",
-    lastModified: homeLastModified,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
     path: "/homelab",
     lastModified: homeLastModified,
     changeFrequency: "monthly",

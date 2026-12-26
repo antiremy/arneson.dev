@@ -40,9 +40,9 @@ export default function Layout() {
           <Logo className="h-9 w-[54px]" />
         </Link>
         <nav className="flex gap-x-6 sm:gap-x-8">
-          <NavLink to="/work" className={navLink}>
+          <Link to="/#work" className={navLink}>
             Work
-          </NavLink>
+          </Link>
           <NavLink to="/homelab" className={navLink}>
             Homelab
           </NavLink>

@@ -1,26 +1,11 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatPostDate, postPath, posts } from "../data/posts";
 import HereAndNow from "../ui/hereAndNow";
-import { LocalAiDrawing, NetworkDrawing, StorageDrawing } from "../ui/machines";
-import WorkList from "../ui/workList";
+import Timeline from "../ui/timeline";
 
 const container = "mx-auto max-w-[73rem] px-6";
 
-function Section(props: { title: string; to: string; children: ReactNode }) {
-  return (
-    <section
-      className={`${container} grid gap-x-20 gap-y-6 pt-22 md:grid-cols-[12rem_1fr]`}
-    >
-      <h2 className="text-[1.625rem] leading-7 font-bold tracking-[-0.02em]">
-        <Link to={props.to} className="hover:text-mark">
-          {props.title}
-        </Link>
-      </h2>
-      {props.children}
-    </section>
-  );
-}
+const heading = "text-[1.625rem] leading-tight font-bold tracking-[-0.02em]";
 
 export default function Home() {
   return (
@@ -34,37 +19,33 @@ export default function Home() {
         </h1>
         <div className="flex max-w-[25rem] flex-[1_1_20rem] flex-col gap-4">
           <p className="text-[1.3125rem] leading-[1.45] text-pretty">
-            I&apos;m a software engineer at Rocket. One of the computers below
-            sent you this page.
+            I&apos;m a software engineer at Rocket. This page was sent to you by
+            a computer in my{" "}
+            <Link
+              to="/homelab"
+              data-umami-event="Homelab from home"
+              className="link"
+            >
+              homelab
+            </Link>
+            .
           </p>
           <HereAndNow />
         </div>
       </section>
 
-      <Link
-        to="/homelab"
-        aria-label="Homelab"
-        data-umami-event="Homelab from home"
-        className={`${container} flex items-end justify-between gap-[7%]`}
-      >
-        {/* Grow follows each drawing's width, keeping one scale in the row. */}
-        <div className="flex-[376_1_0]">
-          <NetworkDrawing />
-        </div>
-        <div className="flex-[366_1_0]">
-          <LocalAiDrawing floor={false} />
-        </div>
-        <div className="flex-[196_1_0]">
-          <StorageDrawing floor={false} />
-        </div>
-      </Link>
-
-      <Section title="Work" to="/work">
-        <WorkList />
-      </Section>
+      <section id="work" className={container}>
+        <h2 className={heading}>Work</h2>
+        <p className="mt-2 mb-8 text-pretty">
+          Companies I worked for on the left, companies I helped build on the
+          right.
+        </p>
+        <Timeline />
+      </section>
 
       {posts.length > 0 && (
-        <Section title="Writing" to="/writing">
+        <section className={`${container} pt-22`}>
+          <h2 className={`${heading} mb-6`}>Writing</h2>
           <ul className="flex flex-col gap-4">
             {posts.slice(0, 3).map((post) => (
               <li
@@ -87,7 +68,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
-        </Section>
+        </section>
       )}
     </>
   );

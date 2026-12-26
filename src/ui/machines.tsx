@@ -5,13 +5,7 @@ import { diskCount, gpus } from "../data/homelab";
 // stand on a floor line that runs off both edges of the page (Layout clips it).
 const HEIGHT = 392;
 
-function Drawing(props: {
-  width: number;
-  label: string;
-  // Lined up on one floor, only the first drawing needs to draw it.
-  floor: boolean;
-  children: ReactNode;
-}) {
+function Drawing(props: { width: number; label: string; children: ReactNode }) {
   return (
     <svg
       viewBox={`0 0 ${props.width} ${HEIGHT}`}
@@ -21,17 +15,16 @@ function Drawing(props: {
       strokeWidth="1.5"
       className="stroke-ink block w-full overflow-visible"
     >
-      {props.floor && <path d="M-3000 391H4000" />}
+      <path d="M-3000 391H4000" />
       {props.children}
     </svg>
   );
 }
 
-export function NetworkDrawing({ floor = true }: { floor?: boolean }) {
+export function NetworkDrawing() {
   return (
     <Drawing
       width={376}
-      floor={floor}
       label="Two in-wall access points cabled down to a 24-port switch, with a gateway and a small N100 box on top of it"
     >
       <path
@@ -112,11 +105,10 @@ function layOutCards() {
 
 const cards = layOutCards();
 
-export function LocalAiDrawing({ floor = true }: { floor?: boolean }) {
+export function LocalAiDrawing() {
   return (
     <Drawing
       width={366}
-      floor={floor}
       label={`An open frame holding ${gpus.length} graphics cards above an EPYC board with eight sticks of memory`}
     >
       <rect
@@ -158,13 +150,9 @@ export function LocalAiDrawing({ floor = true }: { floor?: boolean }) {
   );
 }
 
-export function StorageDrawing({ floor = true }: { floor?: boolean }) {
+export function StorageDrawing() {
   return (
-    <Drawing
-      width={196}
-      floor={floor}
-      label={`A tower with ${diskCount} hard drives`}
-    >
+    <Drawing width={196} label={`A tower with ${diskCount} hard drives`}>
       <rect x="0.75" y="8" width="194.5" height="382" className="fill-ground" />
       {Array.from({ length: diskCount }, (_, i) => (
         <g key={i}>

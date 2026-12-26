@@ -18,7 +18,6 @@ export { sitemapXml } from "./sitemap";
 export const pages = [
   { path: "/", file: "index.html" },
   ...[
-    "/work",
     "/homelab",
     "/writing",
     ...Object.keys(projects).map((slug) => `/${slug}`),
