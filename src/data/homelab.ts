@@ -2,8 +2,7 @@
 // VRAM total are derived from it, so swapping a card or a model is an edit to
 // this file only.
 //
-// \u00a0 keeps a number and its unit on one line; \u2060 does the same after a
-// hyphen.
+// \u00a0 keeps a number and its unit on one line.
 
 export interface Spec {
   label: string;
@@ -13,9 +12,6 @@ export interface Spec {
 
 export interface Machine {
   name: string;
-  // Under the drawing on the home page.
-  caption: string;
-  // Above the spec list on the homelab page.
   intro: string;
   specs: Spec[];
 }
@@ -36,8 +32,6 @@ const totalVram = gpus.reduce((sum, { vram }) => sum + vram, 0);
 
 export const network: Machine = {
   name: "Network and VMs",
-  caption:
-    "UniFi gateway, 24-port switch, two access points. The small box is an Intel N100 running Proxmox, with about 20 VMs and containers on it.",
   intro:
     "The N100 box is the smallest machine here and carries most of the VMs.",
   specs: [
@@ -51,7 +45,6 @@ export const network: Machine = {
 
 export const localAi: Machine = {
   name: "Local AI",
-  caption: `AMD EPYC, 512\u00a0GB of RAM and six graphics cards with ${totalVram}\u00a0GB of VRAM. Four run Qwen3.8-Flash-Next. The other two run a smaller model as reviewer and researcher.`,
   intro:
     "Six graphics cards, two models. The four bigger cards share the main one, and the 3060s run a smaller one that reviews and researches.",
   specs: [
@@ -75,7 +68,6 @@ export const localAi: Machine = {
 
 export const storage: Machine = {
   name: "Storage",
-  caption: "Unraid on an i5-\u206013500. Nine disks, over 100\u00a0TB.",
   intro: "Files, media and backups all end up on these nine disks.",
   specs: [
     { label: "CPU", text: "Intel i5-13500" },

@@ -5,21 +5,36 @@ const HOME_TIME_ZONE = "America/New_York";
 const NO_WEATHER: WeatherResponse = { local: undefined, remington: undefined };
 
 function formatTime(date: Date, timeZone?: string): string {
-  const day = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long" });
-  const time = new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
-    timeZoneName: "short",
-  });
-  return `${day.format(date)}, ${time.format(date)}`;
+  }).format(date);
 }
 
 const celsius = (fahrenheit: number) => Math.round(((fahrenheit - 32) * 5) / 9);
 
-function describeWeather({ temp, condition_desc }: SimplifiedWeatherData) {
-  const sky = condition_desc.replace(/^clear sky$/, "clear skies");
-  return `${Math.round(temp)}°F (${celsius(temp)}°C) with ${sky}`;
+function Line(props: {
+  place: string;
+  time: string;
+  weather: SimplifiedWeatherData | undefined;
+}) {
+  const { place, time, weather } = props;
+
+  return (
+    <p>
+      {time} {place}
+      {weather && (
+        <>
+          ,{" "}
+          <span title={`${celsius(weather.temp)}°C`}>
+            {Math.round(weather.temp)}°F
+          </span>{" "}
+          and {weather.condition_desc.replace(/^clear sky$/, "clear")}
+        </>
+      )}
+    </p>
+  );
 }
 
 // Remington's time and weather, then the visitor's.
@@ -58,21 +73,22 @@ export default function HereAndNow() {
   const { remington, local } = weather;
 
   return (
-    // Room for all four lines is reserved, so the page doesn't move when the
-    // weather arrives.
-    <div className="text-muted flex min-h-26 flex-col gap-2 text-base text-pretty">
+    // Both lines are reserved, so the page doesn't move when they arrive.
+    <div className="text-muted min-h-12 text-base">
       {now && (
-        <p>
-          It&apos;s {formatTime(now, HOME_TIME_ZONE)} here
-          {remington && `, and ${describeWeather(remington)}`}.
-        </p>
+        <Line
+          place="here"
+          time={formatTime(now, HOME_TIME_ZONE)}
+          weather={remington}
+        />
       )}
       {/* Missing when Cloudflare sends no visitor location, as in dev. */}
       {now && local && (
-        <p>
-          It&apos;s {formatTime(now)} where you are in {local.location}, and{" "}
-          {describeWeather(local)}.
-        </p>
+        <Line
+          place={`in ${local.location}`}
+          time={formatTime(now)}
+          weather={local}
+        />
       )}
     </div>
   );

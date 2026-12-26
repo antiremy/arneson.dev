@@ -7,12 +7,20 @@ import Monitr from "./pages/projects/monitr";
 import { projectMeta } from "./pages/projects/projects";
 import Wrath from "./pages/projects/wrath";
 import Root from "./pages/root";
+import Work from "./pages/work";
 import Writing from "./pages/writing";
 import PostPage from "./pages/writing/post";
 import { postPath, posts } from "./data/posts";
 import Layout from "./ui/layout";
 
 const homeMeta: PageMeta = { description: siteDescription, path: "/" };
+
+const workMeta: PageMeta = {
+  title: "Work",
+  description:
+    "Where I've worked and the companies I helped build, from 2018 to now.",
+  path: "/work",
+};
 
 const homelabMeta: PageMeta = {
   title: "Homelab",
@@ -42,6 +50,7 @@ export const routes: RouteObject[] = [
         Component: Layout,
         children: [
           { index: true, Component: Home, handle: homeMeta },
+          { path: "work", Component: Work, handle: workMeta },
           { path: "homelab", Component: Homelab, handle: homelabMeta },
           { path: "monitr", Component: Monitr, handle: projectMeta("monitr") },
           { path: "wrath", Component: Wrath, handle: projectMeta("wrath") },
