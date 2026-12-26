@@ -9,8 +9,11 @@ export default function Page() {
       images={
         <>
           <div className="sm:col-span-2">{Images.MonitrPingsTable}</div>
-          {Images.MonitrSearchMobile}
-          {Images.MonitrNotificationsMobile}
+          {/* Kept near the size of a phone, not the width of the page. */}
+          <div className="grid max-w-[34rem] grid-cols-2 items-start gap-4 sm:col-span-2 sm:gap-8">
+            {Images.MonitrSearchMobile}
+            {Images.MonitrNotificationsMobile}
+          </div>
         </>
       }
     >
