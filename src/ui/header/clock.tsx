@@ -63,6 +63,22 @@ function getZonedParts(date: Date, timeZone: string | undefined) {
   };
 }
 
+function Hand(props: { className: string; angle: number }) {
+  const [state, setState] = useState({ angle: props.angle, snap: false });
+
+  if (state.angle !== props.angle) {
+    setState({ angle: props.angle, snap: props.angle < state.angle });
+  }
+
+  return (
+    <div
+      className={`hand ${props.className}`}
+      data-snap={state.snap}
+      style={{ transform: `rotate(${props.angle}deg)` }}
+    />
+  );
+}
+
 export default function Clock(props: { mouseOver: boolean }) {
   // Pages are prerendered at build time, so the time is only known once
   // mounted; rendering it any earlier would flash the build's timestamp.
@@ -101,30 +117,15 @@ export default function Clock(props: { mouseOver: boolean }) {
 
   return (
     <div className="mt-1 flex flex-row items-center">
-      <div className="animate relative mr-1 size-5 rounded-[100px] border border-black bg-white dark:border-0">
-        <div
-          className="hour"
-          style={{
-            transform: `rotate(${hourHand}deg)`,
-            transition: hourHand === 0 ? "all 0.0s" : "transform .95s",
-          }}
-        ></div>
-        <div
-          className="minute"
-          style={{
-            transform: `rotate(${minuteHand}deg)`,
-            transition: minuteHand === 0 ? "all 0.0s" : "transform .95s",
-          }}
-        ></div>
-        <div
-          className="second"
-          style={{
-            transform: `rotate(${secondHand}deg)`,
-            transition: secondHand === 0 ? "all 0.0s" : "transform .95s",
-          }}
-        ></div>
+      <div
+        aria-hidden="true"
+        className="relative mr-1 size-5 rounded-full border border-slate-800 bg-white dark:border-white/70 dark:bg-white/10"
+      >
+        <Hand className="hour" angle={hourHand} />
+        <Hand className="minute" angle={minuteHand} />
+        <Hand className="second" angle={secondHand} />
       </div>
-      <div>
+      <time dateTime={now.toISOString()}>
         {date} •{" "}
         <span className="inline-block max-w-[56px] min-w-[56px]">
           {`${hours12.toString().padStart(2, "0")}:${minutes
@@ -134,7 +135,7 @@ export default function Clock(props: { mouseOver: boolean }) {
         &nbsp;
         {hours >= 12 ? "PM " : "AM "}
         {timeZoneName}
-      </div>
+      </time>
     </div>
   );
 }
