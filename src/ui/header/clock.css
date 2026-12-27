@@ -1,41 +1,52 @@
-.clock {
-  position: relative;
-  background-color: white;
-  border-radius: 100px;
-  margin-left: 10px;
-  margin-right: 10px;
+.hand {
+  position: absolute;
+  background: currentColor;
+  transition: transform 0.95s;
+}
+
+.hand[data-snap="true"] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand {
+    transition: none;
+  }
 }
 
 .hour,
 .minute,
 .second {
-  position: absolute;
-  background: black;
   border-radius: 10px;
   transform-origin: bottom;
+  opacity: 0.8;
 }
 
 .hour {
-  width: 6%;
+  width: 8%;
   height: 25%;
   top: 25%;
-  left: 45%;
-  opacity: 0.8;
+  left: 46%;
 }
 
 .minute {
-  width: 5%;
+  width: 6.5%;
   height: 35%;
-  top: 16%;
-  left: 44.2%;
-  opacity: 0.8;
+  top: 15%;
+  left: 46.75%;
 }
 
 .second {
-  width: 3.5%;
+  width: 5%;
   height: 40%;
   top: 10%;
-  left: 47%;
-  opacity: 0.8;
-  background-color: red;
+  left: 47.5%;
+  background: red;
+}
+
+@media (prefers-color-scheme: dark) {
+  .second {
+    background: #ff6b6b;
+    opacity: 1;
+  }
 }
