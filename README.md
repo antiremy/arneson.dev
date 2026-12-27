@@ -9,3 +9,5 @@ Every page is prerendered to static HTML at build time. A small dependency-free 
 - `pnpm start` — runs the production server against the build
 
 To upgrade Node.js, change `.node-version`; CI and the Docker image both read it.
+
+New Paseo worktrees install dependencies and copy `.env.local` from the main checkout. `paseo.json` also defines the `dev`, `preview` and `check` scripts.
