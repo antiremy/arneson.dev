@@ -28,7 +28,5 @@ dist
 .playwright-mcp
 .opencode
 
-# Written by scripts/fetch-posts.mjs
-/content
-/public/blog-images
-/public/posts-revision.txt
+# Written by server/posts.ts
+/.data

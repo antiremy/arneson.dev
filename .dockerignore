@@ -9,6 +9,4 @@ dist
 .opencode
 .vscode
 .claude
-content
-public/blog-images
-public/posts-revision.txt
+.data

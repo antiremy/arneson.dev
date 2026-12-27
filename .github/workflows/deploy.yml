@@ -76,9 +76,6 @@ jobs:
           target: runner
           build-args: |
             NODE_VERSION=${{ steps.node.outputs.version }}
-            CONTENT_REVISION=${{ github.run_id }}-${{ github.run_attempt }}
-          secrets: |
-            ghost_content_api_key=${{ secrets.GHOST_CONTENT_API_KEY }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

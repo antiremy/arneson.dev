@@ -237,7 +237,7 @@
       }
     }
 
-    /* fetch-posts.mjs turns toggle cards into <details>. */
+    /* server/posts.ts turns toggle cards into <details>. */
     .kg-toggle-card {
       background: var(--tint);
       padding: 1rem 1.375rem;

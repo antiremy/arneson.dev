@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
-import { posts } from "../data/posts";
+import { usePosts } from "../data/posts";
 import Logo from "./logo";
 
 const container = "mx-auto w-full max-w-[73rem] px-6";
@@ -25,6 +25,8 @@ const externalLinks = [
 ];
 
 export default function Layout() {
+  const posts = usePosts();
+
   return (
     <div className="overflow-x-clip">
       <a

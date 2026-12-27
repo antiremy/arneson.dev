@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { formatPostDate, postPath, posts } from "../data/posts";
+import { formatPostDate, postPath, usePosts } from "../data/posts";
 import HereAndNow from "../ui/hereAndNow";
 import Timeline from "../ui/timeline";
 
@@ -8,6 +8,8 @@ const container = "mx-auto max-w-[73rem] px-6";
 const heading = "text-[1.625rem] leading-tight font-bold tracking-[-0.02em]";
 
 export default function Home() {
+  const posts = usePosts();
+
   return (
     <>
       <section

@@ -1,4 +1,4 @@
-import { postPath, posts } from "./data/posts";
+import { postPath, type Post } from "./data/posts";
 import { canonicalUrl, siteName, siteUrl } from "./metadata";
 
 const escapeXml = (value: string) =>
@@ -11,7 +11,7 @@ const escapeXml = (value: string) =>
 const absoluteUrls = (html: string) =>
   html.replace(/\s(src|href)="\/(?!\/)/g, ` $1="${siteUrl}/`);
 
-export function rssXml(): string {
+export function rssXml(posts: Post[]): string {
   const items = posts.map((post) => {
     const url = canonicalUrl(postPath(post));
     return `<item>

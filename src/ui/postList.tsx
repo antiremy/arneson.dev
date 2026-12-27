@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { formatPostDate, postPath, type Post } from "../data/posts";
+import { formatPostDate, postPath, type PostSummary } from "../data/posts";
 
-export default function PostList({ posts }: { posts: Post[] }) {
+export default function PostList({ posts }: { posts: PostSummary[] }) {
   return (
     <ol className="flex flex-col gap-14">
       {posts.map((post) => (

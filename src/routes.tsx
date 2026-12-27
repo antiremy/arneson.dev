@@ -1,5 +1,11 @@
 import type { RouteObject } from "react-router";
-import { siteDescription, type PageMeta } from "./metadata";
+import {
+  postPath,
+  ROOT_ROUTE_ID,
+  type Post,
+  type PostSource,
+} from "./data/posts";
+import { siteDescription, type PageMeta, type RouteMeta } from "./metadata";
 import Home from "./pages/home";
 import Homelab from "./pages/homelab";
 import NotFound from "./pages/notFound";
@@ -9,7 +15,7 @@ import Wrath from "./pages/projects/wrath";
 import Root from "./pages/root";
 import Writing from "./pages/writing";
 import PostPage from "./pages/writing/post";
-import { postPath, posts } from "./data/posts";
+import PostError from "./pages/writing/postError";
 import Layout from "./ui/layout";
 
 const homeMeta: PageMeta = { description: siteDescription, path: "/" };
@@ -34,31 +40,49 @@ export const notFoundMeta: PageMeta = {
   noindex: true,
 };
 
-export const routes: RouteObject[] = [
-  {
-    Component: Root,
-    children: [
-      {
-        Component: Layout,
-        children: [
-          { index: true, Component: Home, handle: homeMeta },
-          { path: "homelab", Component: Homelab, handle: homelabMeta },
-          { path: "monitr", Component: Monitr, handle: projectMeta("monitr") },
-          { path: "wrath", Component: Wrath, handle: projectMeta("wrath") },
-          { path: "writing", Component: Writing, handle: writingMeta },
-          // One route per post, so each carries its own metadata.
-          ...posts.map((post) => ({
-            path: postPath(post).slice(1),
-            element: <PostPage post={post} />,
-            handle: {
-              title: post.title,
-              description: post.excerpt || writingMeta.description,
-              path: postPath(post),
-            } satisfies PageMeta,
-          })),
-          { path: "*", Component: NotFound, handle: notFoundMeta },
-        ],
-      },
-    ],
-  },
-];
+const postMeta: RouteMeta = (loaderData) => {
+  const post = loaderData as Post | null | undefined;
+  if (!post) return notFoundMeta;
+  return {
+    title: post.title,
+    description: post.excerpt || writingMeta.description,
+    path: postPath(post),
+  };
+};
+
+export function createRoutes(posts: PostSource): RouteObject[] {
+  return [
+    {
+      id: ROOT_ROUTE_ID,
+      Component: Root,
+      // Only runs in the browser under the dev server; built pages carry it.
+      HydrateFallback: () => null,
+      loader: () => posts.list(),
+      children: [
+        {
+          Component: Layout,
+          children: [
+            { index: true, Component: Home, handle: homeMeta },
+            { path: "homelab", Component: Homelab, handle: homelabMeta },
+            {
+              path: "monitr",
+              Component: Monitr,
+              handle: projectMeta("monitr"),
+            },
+            { path: "wrath", Component: Wrath, handle: projectMeta("wrath") },
+            { path: "writing", Component: Writing, handle: writingMeta },
+            {
+              path: "writing/:slug",
+              Component: PostPage,
+              ErrorBoundary: PostError,
+              handle: postMeta,
+              loader: ({ params, request }) =>
+                posts.get(params.slug!, request.signal),
+            },
+            { path: "*", Component: NotFound, handle: notFoundMeta },
+          ],
+        },
+      ],
+    },
+  ];
+}

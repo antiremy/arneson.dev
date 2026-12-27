@@ -51,17 +51,9 @@ ENV CI=true
 # .github/workflows/deploy.yml) before this image is ever built, so they are
 # not repeated here.
 
-# The posts come from Ghost during the build, which Docker's layer cache can't
-# see. The deploy workflow passes a new value every run so they are always
-# fetched fresh.
-ARG CONTENT_REVISION
-
 # Produces dist/client (prerendered pages and assets) and dist/server (a
-# single dependency-free index.js bundle). Without the secret the site builds
-# with no posts.
-RUN --mount=type=secret,id=ghost_content_api_key,env=GHOST_CONTENT_API_KEY \
-  echo "content revision: ${CONTENT_REVISION}" && \
-  corepack enable pnpm && pnpm build
+# dependency-free index.js bundle and the page template).
+RUN corepack enable pnpm && pnpm build
 
 # ============================================
 # Stage 3: Run
@@ -86,9 +78,15 @@ ENV PORT=3000
 COPY --from=builder /app/dist/client ./client
 COPY --from=builder /app/dist/server ./server
 
+# The last posts fetched from Ghost. Mount a volume here to keep them when the
+# container is replaced; a new named volume takes on this directory's owner.
+ENV DATA_DIR=/data
+RUN mkdir /data && chown node:node /data
+
 USER node
 
 EXPOSE 3000
 
-# OPEN_WEATHER_API_KEY must be provided at runtime (e.g. in Portainer).
+# OPEN_WEATHER_API_KEY and GHOST_CONTENT_API_KEY must be provided at runtime
+# (e.g. in Portainer). Without the Ghost key the site runs with no posts.
 CMD ["node", "server/index.js"]

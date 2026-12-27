@@ -1,8 +1,10 @@
-import { posts } from "../../data/posts";
+import { usePosts } from "../../data/posts";
 import PageIntro from "../../ui/pageIntro";
 import PostList from "../../ui/postList";
 
 export default function Writing() {
+  const posts = usePosts();
+
   return (
     <>
       <PageIntro title="Writing">

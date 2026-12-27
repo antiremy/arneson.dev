@@ -1,3 +1,5 @@
+import { useRouteLoaderData } from "react-router";
+
 export interface Post {
   slug: string;
   title: string;
@@ -7,26 +9,38 @@ export interface Post {
   html: string;
 }
 
-// Written by scripts/fetch-posts.mjs before each build, newest first. A glob
-// rather than an import, so the site still builds, typechecks and runs in dev
-// when nothing has been fetched.
-const files = import.meta.glob<Post[]>("/content/posts.json", {
-  eager: true,
-  import: "default",
-});
+// What every page gets: enough to list the posts, without their text.
+export type PostSummary = Omit<Post, "html">;
 
-export const posts: Post[] = Object.values(files)[0] ?? [];
+// Where the routes' loaders read posts from: the server's memory when a page is
+// rendered, /api/posts in the browser. Newest first.
+export interface PostSource {
+  list(): PostSummary[] | Promise<PostSummary[]>;
+  // null when there is no such post.
+  get(slug: string, signal: AbortSignal): Post | null | Promise<Post | null>;
+}
 
-export function postPath(post: Post): string {
+export const ROOT_ROUTE_ID = "root";
+
+export function usePosts(): PostSummary[] {
+  return useRouteLoaderData<PostSummary[]>(ROOT_ROUTE_ID) ?? [];
+}
+
+export function summarize(post: Post): PostSummary {
+  const { slug, title, excerpt, publishedAt, updatedAt } = post;
+  return { slug, title, excerpt, publishedAt, updatedAt };
+}
+
+export function postPath(post: PostSummary): string {
   return `/writing/${post.slug}`;
 }
 
-// UTC, so the prerendered date matches the one rendered in the browser.
+// UTC, so the server's date matches the one rendered in the browser.
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
 });
 
-export function formatPostDate(post: Post): string {
+export function formatPostDate(post: PostSummary): string {
   return dateFormat.format(new Date(post.publishedAt));
 }
