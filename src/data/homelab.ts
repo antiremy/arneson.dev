@@ -92,7 +92,8 @@ export const services = [
 ];
 
 export const links: Record<string, string> = {
-  Proxmox: "https://www.proxmox.com/en/products/proxmox-virtual-environment",
+  Proxmox:
+    "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview",
   Strata: "https://github.com/Niko1221/Strata",
   "Qwen4-35B-A3B": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
   "Open WebUI": "https://openwebui.com",
@@ -112,7 +113,7 @@ export const links: Record<string, string> = {
   InfluxDB: "https://www.influxdata.com",
   Ghost: "https://ghost.org",
   Umami: "https://umami.is",
-  Zoraxy: "https://zoraxy.arozos.com",
+  Zoraxy: "https://zoraxy.aroz.org",
   "Cloudflare tunnel":
     "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/",
   "GitHub runners":

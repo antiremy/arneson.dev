@@ -39,10 +39,37 @@ jobs:
           fi
 
           published=$(node scripts/fetch-posts.mjs --revision)
-          # A 404 means the live site was built without posts.
-          live=$(curl -fsS --max-time 15 https://arneson.dev/posts-revision.txt || true)
+          status=$(curl -sS --max-time 15 -o live-revision.txt -w "%{http_code}" \
+            https://arneson.dev/posts-revision.txt)
+          case "$status" in
+            200) live=$(cat live-revision.txt) ;;
+            # The live site was built without posts.
+            404) live="" ;;
+            *)
+              echo "The live site replied $status; not deploying"
+              exit 1
+              ;;
+          esac
           if [ "$published" = "$live" ]; then
             echo "The live site is up to date"
+            exit 0
+          fi
+
+          # Leave a running deploy alone, and wait six hours after a failed one
+          # instead of repeating it every half hour.
+          wait=$(curl -fsS --max-time 15 \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$DEPLOY_RUNS/runs?branch=main&per_page=1" |
+            node -p '
+              const [run] = JSON.parse(fs.readFileSync(0, "utf8")).workflow_runs;
+              const recent = run && Date.now() - Date.parse(run.updated_at) < 6 * 3600e3;
+              !run ? "" :
+                run.status !== "completed" ? "A deploy is already running" :
+                run.conclusion !== "success" && recent ? "The last deploy failed recently" : ""
+            ')
+          if [ -n "$wait" ]; then
+            echo "$wait; not starting another"
             exit 0
           fi
 

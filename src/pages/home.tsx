@@ -61,7 +61,7 @@ export default function Home() {
                 </Link>
                 <time
                   dateTime={post.publishedAt}
-                  className="text-muted whitespace-nowrap sm:w-48"
+                  className="text-muted whitespace-nowrap sm:w-48 sm:text-right"
                 >
                   {formatPostDate(post)}
                 </time>

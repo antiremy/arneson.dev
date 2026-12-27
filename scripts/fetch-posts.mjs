@@ -116,6 +116,13 @@ async function localizeHtml(post, slugs) {
     return slugs.has(slug) ? ` href="/writing/${slug}${rest ?? ""}"` : match;
   });
 
+  // Ghost opens its toggle cards with a script; <details> needs none.
+  html = html.replace(
+    /<div class="kg-card kg-toggle-card"[^>]*>\s*<div class="kg-toggle-heading">\s*<h4[^>]*>([\s\S]*?)<\/h4>[\s\S]*?<div class="kg-toggle-content">([\s\S]*?)<\/div>\s*<\/div>/g,
+    (_, heading, content) =>
+      `<details class="kg-toggle-card"><summary>${heading}</summary>${content}</details>`,
+  );
+
   const blocked = html.match(/<(?:iframe|script|video|audio)\b/gi);
   if (blocked) {
     console.warn(

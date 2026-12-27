@@ -73,7 +73,11 @@ export default function Layout() {
           © {__BUILD_MONTH__.slice(0, 4)} Remington Arneson
         </span>
       </footer>
-      <ScrollRestoration />
+      {/* Every full page load has the key "default", so those are told apart by
+          path; otherwise a page opens at the last one's scroll position. */}
+      <ScrollRestoration
+        getKey={({ key, pathname }) => (key === "default" ? pathname : key)}
+      />
     </div>
   );
 }

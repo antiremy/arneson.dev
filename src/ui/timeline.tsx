@@ -60,7 +60,7 @@ function Entry({ experience }: { experience: Experience }) {
         <Link
           to={link}
           data-umami-event={`${company} timeline`}
-          className={`decoration-2 underline-offset-[5px] hover:underline ${own ? "underline" : ""}`}
+          className={`underline decoration-2 underline-offset-[5px] ${own ? "" : "decoration-mark hover:text-mark"}`}
         >
           {shortName ? (
             <>

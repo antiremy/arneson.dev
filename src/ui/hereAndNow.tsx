@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SimplifiedWeatherData, WeatherResponse } from "./types";
 
+const HOME_PLACE = "Fort Lauderdale, FL";
 const HOME_TIME_ZONE = "America/New_York";
 const NO_WEATHER: WeatherResponse = { local: undefined, remington: undefined };
 
@@ -77,7 +78,7 @@ export default function HereAndNow() {
     <div className="text-muted min-h-12 text-base">
       {now && (
         <Line
-          place="here"
+          place={`in ${HOME_PLACE}`}
           time={formatTime(now, HOME_TIME_ZONE)}
           weather={remington}
         />
