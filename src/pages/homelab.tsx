@@ -13,11 +13,7 @@ import PageIntro from "../ui/pageIntro";
 const section = "mx-auto max-w-[73rem] px-6";
 const heading = "text-[2.125rem] leading-[1.15] font-bold tracking-[-0.02em]";
 
-function MachineSection(props: {
-  machine: Machine;
-  drawingWidth: string;
-  children: ReactNode;
-}) {
+function MachineSection(props: { machine: Machine; children: ReactNode }) {
   const { name, intro, specs } = props.machine;
 
   return (
@@ -25,7 +21,7 @@ function MachineSection(props: {
       className={`${section} flex flex-wrap items-end gap-x-22 gap-y-10 pb-26`}
     >
       <div className="max-w-[28.75rem] flex-[1_1_300px]">
-        <div className={props.drawingWidth}>{props.children}</div>
+        <div className="max-w-[26.25rem]">{props.children}</div>
       </div>
       <div className="flex flex-[1_1_min(420px,100%)] flex-col gap-4 lg:pb-7">
         <h2 className={heading}>{name}</h2>
@@ -53,13 +49,13 @@ export default function Homelab() {
         host this site, take the backups, run the house and store the photos.
       </PageIntro>
 
-      <MachineSection machine={network} drawingWidth="max-w-[26.25rem]">
+      <MachineSection machine={network}>
         <NetworkDrawing />
       </MachineSection>
-      <MachineSection machine={localAi} drawingWidth="max-w-[26.25rem]">
+      <MachineSection machine={localAi}>
         <LocalAiDrawing />
       </MachineSection>
-      <MachineSection machine={storage} drawingWidth="max-w-[14.75rem]">
+      <MachineSection machine={storage}>
         <StorageDrawing />
       </MachineSection>
 

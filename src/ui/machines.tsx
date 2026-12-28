@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { diskCount, gpus } from "../data/homelab";
+import { gpus } from "../data/homelab";
 
 // Front elevations of the homelab. All three share one height and scale, and
 // stand on a floor line that runs off both edges of the page (Layout clips it).
@@ -150,24 +150,50 @@ export function LocalAiDrawing() {
   );
 }
 
+const CAGES = 3;
+const BAYS_PER_CAGE = 4;
+const CAGE_WIDTH = 92;
+
+function DriveBay({ x }: { x: number }) {
+  return (
+    <g>
+      <rect x={x} y="260" width="18" height="102" className="fill-tint" />
+      <circle cx={x + 9} cy="248" r="2.5" className="fill-mark stroke-none" />
+      <rect x={x + 5} y="267" width="8" height="13" />
+    </g>
+  );
+}
+
 export function StorageDrawing() {
   return (
-    <Drawing width={196} label={`A tower with ${diskCount} hard drives`}>
-      <rect x="0.75" y="8" width="194.5" height="382" className="fill-ground" />
-      {Array.from({ length: diskCount }, (_, i) => (
-        <g key={i}>
-          <rect
-            x="18"
-            y={26 + i * 34}
-            width="160"
-            height="30"
-            className="fill-tint"
-          />
-          <path d={`M140 ${41 + i * 34}h26`} strokeWidth="4" />
-        </g>
-      ))}
-      <circle cx="32" cy="358" r="9" />
-      <path d="M60 352h118M60 364h118" />
+    <Drawing
+      width={366}
+      label={`A wide rack server with ${CAGES * BAYS_PER_CAGE} upright drive bays, all full`}
+    >
+      <path d="M34 214L92 92H274L332 214" className="fill-ground" />
+      <rect
+        x="0.75"
+        y="214"
+        width="364.5"
+        height="176"
+        className="fill-ground"
+      />
+      {[19, 347].map((x) =>
+        [234, 370].map((y) => <circle key={`${x} ${y}`} cx={x} cy={y} r="4" />),
+      )}
+      {Array.from({ length: CAGES }, (_, cage) => {
+        const x = 36 + cage * CAGE_WIDTH;
+        return (
+          <g key={cage}>
+            <rect x={x} y="236" width={CAGE_WIDTH} height="132" />
+            {Array.from({ length: BAYS_PER_CAGE }, (_, bay) => (
+              <DriveBay key={bay} x={x + 5.5 + bay * 21} />
+            ))}
+          </g>
+        );
+      })}
+      <path d="M330 264v20M330 330v20" strokeWidth="6" strokeDasharray="8 4" />
+      <path d="M330 296v22" strokeWidth="3" strokeDasharray="3 5" />
     </Drawing>
   );
 }

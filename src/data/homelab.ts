@@ -26,8 +26,6 @@ export const gpus = [
   { name: "RTX 3060", vram: 12, size: "small" },
 ] as const;
 
-export const diskCount = 9;
-
 const totalVram = gpus.reduce((sum, { vram }) => sum + vram, 0);
 
 export const network: Machine = {
@@ -69,7 +67,7 @@ export const storage: Machine = {
   intro: "Files, media and backups all end up on these nine disks.",
   specs: [
     { label: "CPU", text: "Intel i5-13500" },
-    { label: "Array", text: "Nine disks, over 100\u00a0TB" },
+    { label: "Array", text: "Nine disks with parity, over 100\u00a0TB" },
     { label: "Cache", text: "NVMe and SSD" },
     { label: "Runs", text: "Unraid" },
   ],
