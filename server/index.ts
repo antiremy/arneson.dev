@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import {
   createServer,
   type IncomingMessage,
@@ -7,13 +8,20 @@ import {
 } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Post } from "../src/data/posts.ts";
+import { MISSING_POST_PATH, renderSite } from "../src/entry-server.tsx";
+import { blogImagePath, handlePostsApi, startPosts } from "./posts.ts";
 import { getRequestLocation, getSimplifiedWeatherData } from "./weather.ts";
 
-// The build writes this bundle to dist/server and the prerendered site to
-// dist/client; the runtime image keeps the same layout.
+// The build writes this bundle to dist/server, with the template its pages are
+// rendered into, and the prerendered site to dist/client; the runtime image
+// keeps the same layout.
 const STATIC_DIR = fileURLToPath(new URL("../client/", import.meta.url));
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "0.0.0.0";
+
+const REVALIDATE = "public, max-age=0, must-revalidate";
+const IMMUTABLE = "public, max-age=31536000, immutable";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -24,6 +32,10 @@ const CONTENT_TYPES: Record<string, string> = {
   ".xml": "application/xml; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
   ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".ttf": "font/ttf",
@@ -35,7 +47,7 @@ const CONTENT_TYPES: Record<string, string> = {
 // Applied to every response. The analytics origin serves Umami's tracker and
 // session recorder; the recorder posts from a blob: worker. The cloudflareinsights
 // origins are for the beacon Cloudflare injects at the edge. style-src-attr
-// allows the style="" attributes React prerenders (see ui/header/clock.tsx).
+// allows the style="" attributes React prerenders (see ui/timeline.tsx).
 const SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": [
     "default-src 'self'",
@@ -62,6 +74,68 @@ interface StaticFile {
   etag: string;
 }
 
+interface Page {
+  type: string;
+  body: Buffer;
+  etag: string;
+}
+
+// The site rendered with the current posts, by address. Empty while there are
+// none, which is what the prerendered files in STATIC_DIR are for.
+let pages = new Map<string, Page>();
+
+async function renderPages(posts: Post[]) {
+  const next = new Map<string, Page>();
+  if (posts.length > 0) {
+    const template = await readFile(
+      new URL("template.html", import.meta.url),
+      "utf8",
+    );
+    for (const { path, file, body } of await renderSite(template, posts)) {
+      const hash = createHash("sha256").update(body).digest("base64url");
+      next.set(path, {
+        type: CONTENT_TYPES[extname(file)],
+        body: Buffer.from(body),
+        etag: `W/"${hash.slice(0, 22)}"`,
+      });
+    }
+  }
+  pages = next;
+}
+
+function sendPage(
+  req: IncomingMessage,
+  res: ServerResponse,
+  page: Page,
+  status: number,
+) {
+  res.setHeader("Content-Type", page.type);
+  res.setHeader("Cache-Control", REVALIDATE);
+  res.setHeader("ETag", page.etag);
+
+  if (status === 200 && req.headers["if-none-match"] === page.etag) {
+    res.writeHead(304).end();
+    return;
+  }
+
+  res.writeHead(status, { "Content-Length": page.body.length });
+  res.end(req.method === "HEAD" ? undefined : page.body);
+}
+
+async function statFile(path: string): Promise<StaticFile | null> {
+  try {
+    const stats = await stat(path);
+    if (!stats.isFile()) return null;
+    return {
+      path,
+      size: stats.size,
+      etag: `W/"${stats.size.toString(16)}-${stats.mtimeMs.toString(16)}"`,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function findFile(pathname: string): Promise<StaticFile | null> {
   let decoded: string;
   try {
@@ -83,18 +157,8 @@ async function findFile(pathname: string): Promise<StaticFile | null> {
       return null;
     }
 
-    try {
-      const stats = await stat(path);
-      if (stats.isFile()) {
-        return {
-          path,
-          size: stats.size,
-          etag: `W/"${stats.size.toString(16)}-${stats.mtimeMs.toString(16)}"`,
-        };
-      }
-    } catch {
-      // Not found; try the next candidate.
-    }
+    const file = await statFile(path);
+    if (file) return file;
   }
 
   return null;
@@ -167,6 +231,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return;
   }
 
+  if (handlePostsApi(pathname, req, res)) {
+    return;
+  }
+
   // Match Next's canonical URLs by redirecting /monitr/ to /monitr. Leading
   // slashes are collapsed so //example.com/ can't become an off-site redirect.
   if (pathname.length > 1 && pathname.endsWith("/")) {
@@ -175,19 +243,33 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return;
   }
 
-  const file = await findFile(pathname);
-  if (file) {
-    // Vite content-hashes everything under /assets, so those never change.
-    const cacheControl = pathname.startsWith("/assets/")
-      ? "public, max-age=31536000, immutable"
-      : "public, max-age=0, must-revalidate";
-    sendFile(req, res, file, 200, cacheControl);
+  const page = pages.get(pathname);
+  if (page && pathname !== MISSING_POST_PATH) {
+    sendPage(req, res, page, 200);
     return;
   }
 
-  const notFound = await findFile("/404.html");
+  const imagePath = blogImagePath(pathname);
+  const file = imagePath ? await statFile(imagePath) : await findFile(pathname);
+  if (file) {
+    // Everything under /assets (Vite) and /blog-images (server/posts.ts) is
+    // named by content hash, so those never change.
+    const hashed = imagePath || pathname.startsWith("/assets/");
+    sendFile(req, res, file, 200, hashed ? IMMUTABLE : REVALIDATE);
+    return;
+  }
+
+  const notFoundPath = /^\/writing\/[^/]+$/.test(pathname)
+    ? MISSING_POST_PATH
+    : "/404";
+  const notFoundPage = pages.get(notFoundPath);
+  if (notFoundPage) {
+    sendPage(req, res, notFoundPage, 404);
+    return;
+  }
+  const notFound = await findFile(`${notFoundPath}.html`);
   if (notFound) {
-    sendFile(req, res, notFound, 404, "public, max-age=0, must-revalidate");
+    sendFile(req, res, notFound, 404, REVALIDATE);
     return;
   }
   res.writeHead(404).end();
@@ -202,6 +284,8 @@ const server = createServer((req, res) => {
     res.end();
   });
 });
+
+await startPosts(renderPages);
 
 server.listen(PORT, HOST, () => {
   console.log(`Listening on http://${HOST}:${PORT}`);

@@ -10,7 +10,7 @@ export const ogImage = {
   alt: `${siteName} — Software Engineer`,
 };
 
-// Attached to each route as its `handle`. The prerender step turns it into the
+// Attached to each route as its `handle`. The server render turns it into the
 // page's <head> tags, and the root route keeps document.title in sync on
 // client-side navigations.
 export interface PageMeta {
@@ -19,6 +19,13 @@ export interface PageMeta {
   description: string;
   path: string;
   noindex?: boolean;
+}
+
+// Pages about a post work theirs out from what their loader returned.
+export type RouteMeta = PageMeta | ((loaderData: unknown) => PageMeta);
+
+export function resolveMeta(handle: RouteMeta, loaderData: unknown): PageMeta {
+  return typeof handle === "function" ? handle(loaderData) : handle;
 }
 
 export function pageTitle(meta: PageMeta): string {

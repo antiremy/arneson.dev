@@ -52,7 +52,7 @@ ENV CI=true
 # not repeated here.
 
 # Produces dist/client (prerendered pages and assets) and dist/server (a
-# single dependency-free index.js bundle).
+# dependency-free index.js bundle and the page template).
 RUN corepack enable pnpm && pnpm build
 
 # ============================================
@@ -78,9 +78,15 @@ ENV PORT=3000
 COPY --from=builder /app/dist/client ./client
 COPY --from=builder /app/dist/server ./server
 
+# The last posts fetched from Ghost. Mount a volume here to keep them when the
+# container is replaced; a new named volume takes on this directory's owner.
+ENV DATA_DIR=/data
+RUN mkdir /data && chown node:node /data
+
 USER node
 
 EXPOSE 3000
 
-# OPEN_WEATHER_API_KEY must be provided at runtime (e.g. in Portainer).
+# OPEN_WEATHER_API_KEY and GHOST_CONTENT_API_KEY must be provided at runtime
+# (e.g. in Portainer). Without the Ghost key the site runs with no posts.
 CMD ["node", "server/index.js"]

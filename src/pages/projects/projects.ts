@@ -1,7 +1,7 @@
 import type { PageMeta } from "../../metadata";
 
 // Single source of truth for the project pages: drives each page's <title> and
-// description, the sitemap, and the label in the fixed header bar.
+// description, and the sitemap.
 export const projects = {
   monitr: {
     title: "Monitr",

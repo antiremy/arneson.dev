@@ -27,3 +27,6 @@ dist
 *.tsbuildinfo
 .playwright-mcp
 .opencode
+
+# Written by server/posts.ts
+/.data
