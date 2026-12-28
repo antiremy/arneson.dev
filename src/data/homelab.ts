@@ -35,9 +35,7 @@ export const network: Machine = {
   intro:
     "The N100 box is the smallest machine here and carries most of the VMs.",
   specs: [
-    { label: "Gateway", text: "UniFi Cloud Gateway Fiber" },
-    { label: "Switch", text: "USW Pro Max 24" },
-    { label: "Wi-Fi", text: "Two U6 In-Wall access points" },
+    { label: "Network", text: "UniFi, wired and Wi-Fi" },
     { label: "Small box", text: "Intel N100, 32\u00a0GB of RAM" },
     { label: "Runs", text: "Proxmox, about 20 VMs and containers" },
   ],
@@ -73,7 +71,6 @@ export const storage: Machine = {
     { label: "CPU", text: "Intel i5-13500" },
     { label: "Array", text: "Nine disks, over 100\u00a0TB" },
     { label: "Cache", text: "NVMe and SSD" },
-    { label: "Backups", text: "Time Machine and Duplicacy" },
     { label: "Runs", text: "Unraid" },
   ],
 };
@@ -81,13 +78,13 @@ export const storage: Machine = {
 export const services = [
   {
     group: "Apps",
-    names: ["Nextcloud", "Immich", "Paperless-ngx", "FreshRSS"],
+    names: ["Nextcloud", "Immich", "FreshRSS"],
   },
-  { group: "Smart home", names: ["Home Assistant", "Homebridge", "Scrypted"] },
+  { group: "Smart home", names: ["Home Assistant", "Homebridge"] },
   { group: "Monitoring", names: ["Prometheus", "Grafana", "Loki", "InfluxDB"] },
   {
     group: "Hosting",
-    names: ["Ghost", "Umami", "Zoraxy", "Cloudflare tunnel", "GitHub runners"],
+    names: ["Ghost", "Umami"],
   },
 ];
 
@@ -98,24 +95,15 @@ export const links: Record<string, string> = {
   "Qwen4-35B-A3B": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
   "Open WebUI": "https://openwebui.com",
   Unraid: "https://unraid.net",
-  "Time Machine": "https://support.apple.com/en-us/104984",
-  Duplicacy: "https://duplicacy.com",
   Nextcloud: "https://nextcloud.com",
   Immich: "https://immich.app",
-  "Paperless-ngx": "https://docs.paperless-ngx.com",
   FreshRSS: "https://freshrss.org",
   "Home Assistant": "https://www.home-assistant.io",
   Homebridge: "https://homebridge.io",
-  Scrypted: "https://www.scrypted.app",
   Prometheus: "https://prometheus.io",
   Grafana: "https://grafana.com",
   Loki: "https://grafana.com/oss/loki/",
   InfluxDB: "https://www.influxdata.com",
   Ghost: "https://ghost.org",
   Umami: "https://umami.is",
-  Zoraxy: "https://zoraxy.aroz.org",
-  "Cloudflare tunnel":
-    "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/",
-  "GitHub runners":
-    "https://docs.github.com/en/actions/hosting-your-own-runners",
 };

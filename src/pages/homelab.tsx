@@ -87,9 +87,9 @@ export default function Homelab() {
             How this page got to you
           </h2>
           <p className="flex-[1_1_min(30rem,100%)] text-[1.3125rem] text-pretty">
-            You asked Cloudflare for it. The request came down a tunnel to
-            Zoraxy, the reverse proxy here, which handed it to a small Node
-            server, which read a file off a disk and sent it back.
+            Your request came down a tunnel to a reverse proxy here. The proxy
+            handed it to a small Node server, which had the page ready and sent
+            it back.
           </p>
         </div>
       </section>
