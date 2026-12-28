@@ -13,3 +13,5 @@ Homelab hardware, models and services are listed in `src/data/homelab.ts`, and j
 - `pnpm start` — runs the production server against the build
 
 To upgrade Node.js, change `.node-version`; CI and the Docker image both read it.
+
+New Paseo worktrees install dependencies and copy `.env.local` from the main checkout. `paseo.json` also defines the `dev`, `preview` and `check` scripts.

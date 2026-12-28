@@ -1,0 +1,18 @@
+{
+  "worktree": {
+    "setup": "pnpm install --frozen-lockfile"
+  },
+  "scripts": {
+    "check": {
+      "command": "pnpm lint && pnpm typecheck && pnpm build"
+    },
+    "dev": {
+      "type": "service",
+      "command": "pnpm dev --host \"$HOST\" --port \"$PASEO_PORT\" --strictPort"
+    },
+    "preview": {
+      "type": "service",
+      "command": "pnpm build && PORT=\"$PASEO_PORT\" node --env-file-if-exists=.env.local dist/server/index.js"
+    }
+  }
+}
