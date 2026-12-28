@@ -94,7 +94,7 @@ function Entry({ experience }: { experience: Experience }) {
           </span>
         </p>
       ))}
-      <p className="mt-2.5 max-w-[25rem] max-lg:sr-only">{description}</p>
+      <p className="mt-2.5 max-w-[25rem] max-[70rem]:sr-only">{description}</p>
     </li>
   );
 }
