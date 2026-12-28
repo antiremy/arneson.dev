@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { formatPostDate, postPath, usePosts } from "../data/posts";
+import ContactLinks from "../ui/contactLinks";
 import HereAndNow from "../ui/hereAndNow";
 import Timeline from "../ui/timeline";
 
@@ -13,7 +14,7 @@ export default function Home() {
   return (
     <>
       <section
-        className={`${container} flex flex-wrap items-end gap-x-20 gap-y-8 pt-14 pb-20`}
+        className={`${container} flex flex-wrap items-start gap-x-20 gap-y-8 pt-14 pb-20`}
       >
         <h1 className="flex-[1_1_28rem] text-[clamp(3.25rem,8.2vw,6.5rem)] leading-[0.95] font-bold tracking-[-0.035em]">
           Remington <br />
@@ -32,6 +33,9 @@ export default function Home() {
             </Link>
             .
           </p>
+          <div className="flex flex-wrap gap-x-6">
+            <ContactLinks />
+          </div>
           <HereAndNow />
         </div>
       </section>

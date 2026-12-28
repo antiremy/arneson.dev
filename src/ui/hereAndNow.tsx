@@ -74,8 +74,9 @@ export default function HereAndNow() {
   const { remington, local } = weather;
 
   return (
-    // Both lines are reserved, so the page doesn't move when they arrive.
-    <div className="text-muted min-h-12 text-base">
+    // Room for both lines, each wrapped once, is reserved so the page doesn't
+    // move when they arrive.
+    <div className="text-muted min-h-24 text-base">
       {now && (
         <Line
           place={`in ${HOME_PLACE}`}

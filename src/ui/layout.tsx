@@ -1,28 +1,11 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { usePosts } from "../data/posts";
+import ContactLinks from "./contactLinks";
 import Logo from "./logo";
 
 const container = "mx-auto w-full max-w-[73rem] px-6";
 const navLink =
   "py-2.5 underline-offset-[5px] decoration-2 decoration-mark hover:text-mark aria-[current=page]:underline";
-
-const externalLinks = [
-  {
-    label: "remington@arneson.dev",
-    href: "mailto:remington@arneson.dev",
-    event: "Email link",
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/antiremy",
-    event: "GitHub button",
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/remington-arneson",
-    event: "LinkedIn button",
-  },
-];
 
 export default function Layout() {
   const posts = usePosts();
@@ -61,16 +44,7 @@ export default function Layout() {
       <footer
         className={`${container} flex flex-wrap gap-x-8 gap-y-2 pt-28 pb-12 text-base`}
       >
-        {externalLinks.map(({ label, href, event }) => (
-          <a
-            key={href}
-            href={href}
-            data-umami-event={event}
-            className="link py-2.5"
-          >
-            {label}
-          </a>
-        ))}
+        <ContactLinks />
         <span className="text-muted py-2.5 sm:ml-auto">
           © {__BUILD_MONTH__.slice(0, 4)} Remington Arneson
         </span>
