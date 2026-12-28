@@ -5,6 +5,7 @@ import { projects } from "./pages/projects/projects";
 // Hardcoded so the sitemap reports when content actually changed, rather than
 // claiming every URL changed at build time.
 const homeLastModified = "2026-12-25";
+const sideProjectsLastModified = "2026-12-27";
 const projectLastModified = "2026-12-25";
 
 export function sitemapXml(posts: PostSummary[]): string {
@@ -18,6 +19,12 @@ export function sitemapXml(posts: PostSummary[]): string {
     {
       path: "/homelab",
       lastModified: homeLastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      path: "/projects",
+      lastModified: sideProjectsLastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },

@@ -13,6 +13,7 @@ import Monitr from "./pages/projects/monitr";
 import { projectMeta } from "./pages/projects/projects";
 import Wrath from "./pages/projects/wrath";
 import Root from "./pages/root";
+import SideProjects from "./pages/sideProjects";
 import Writing from "./pages/writing";
 import PostPage from "./pages/writing/post";
 import PostError from "./pages/writing/postError";
@@ -25,6 +26,13 @@ const homelabMeta: PageMeta = {
   description:
     "The network, local AI rig and storage server in my homelab, and what they run.",
   path: "/homelab",
+};
+
+const sideProjectsMeta: PageMeta = {
+  title: "Projects",
+  description:
+    "Things I make in my spare time: a game download cache, an AI wardrobe planner and a Proxmox kernel for Macs.",
+  path: "/projects",
 };
 
 const writingMeta: PageMeta = {
@@ -64,6 +72,11 @@ export function createRoutes(posts: PostSource): RouteObject[] {
           children: [
             { index: true, Component: Home, handle: homeMeta },
             { path: "homelab", Component: Homelab, handle: homelabMeta },
+            {
+              path: "projects",
+              Component: SideProjects,
+              handle: sideProjectsMeta,
+            },
             {
               path: "monitr",
               Component: Monitr,

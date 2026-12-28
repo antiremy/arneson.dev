@@ -24,12 +24,15 @@ export default function Layout() {
         <Link to="/" aria-label="Home" className="text-mark mr-auto py-1.5">
           <Logo className="h-9 w-[54px]" />
         </Link>
-        <nav className="flex gap-x-6 sm:gap-x-8">
+        <nav className="flex flex-wrap gap-x-5 sm:gap-x-8">
           <Link to="/#work" className={navLink}>
             Work
           </Link>
           <NavLink to="/homelab" className={navLink}>
             Homelab
+          </NavLink>
+          <NavLink to="/projects" className={navLink}>
+            Projects
           </NavLink>
           {posts.length > 0 && (
             <NavLink to="/writing" className={navLink}>

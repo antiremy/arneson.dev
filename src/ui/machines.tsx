@@ -5,7 +5,11 @@ import { gpus } from "../data/homelab";
 // stand on a floor line that runs off both edges of the page (Layout clips it).
 const HEIGHT = 392;
 
-function Drawing(props: { width: number; label: string; children: ReactNode }) {
+export function Drawing(props: {
+  width: number;
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <svg
       viewBox={`0 0 ${props.width} ${HEIGHT}`}

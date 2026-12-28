@@ -84,6 +84,7 @@ export async function renderSite(
     ["/", "index.html"],
     ...[
       "/homelab",
+      "/projects",
       "/writing",
       ...Object.keys(projects).map((slug) => `/${slug}`),
       ...posts.map(postPath),

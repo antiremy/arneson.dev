@@ -6,6 +6,7 @@ import {
   storage,
   type Machine,
 } from "../data/homelab";
+import DrawingSection from "../ui/drawingSection";
 import LinkedText from "../ui/linkedText";
 import { LocalAiDrawing, NetworkDrawing, StorageDrawing } from "../ui/machines";
 import PageIntro from "../ui/pageIntro";
@@ -17,27 +18,20 @@ function MachineSection(props: { machine: Machine; children: ReactNode }) {
   const { name, intro, specs } = props.machine;
 
   return (
-    <section
-      className={`${section} flex flex-wrap items-end gap-x-22 gap-y-10 pb-26`}
-    >
-      <div className="max-w-[28.75rem] flex-[1_1_300px]">
-        <div className="max-w-[26.25rem]">{props.children}</div>
-      </div>
-      <div className="flex flex-[1_1_min(420px,100%)] flex-col gap-4 lg:pb-7">
-        <h2 className={heading}>{name}</h2>
-        <p className="max-w-[32.5rem] text-pretty">{intro}</p>
-        <dl className="flex flex-col gap-2">
-          {specs.map(({ label, text }) => (
-            <div key={label} className="flex flex-wrap gap-x-6">
-              <dt className="text-muted w-32">{label}</dt>
-              <dd className="flex-[1_1_15rem] text-pretty">
-                <LinkedText text={text} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
+    <DrawingSection drawing={props.children}>
+      <h2 className={heading}>{name}</h2>
+      <p className="max-w-[32.5rem] text-pretty">{intro}</p>
+      <dl className="flex flex-col gap-2">
+        {specs.map(({ label, text }) => (
+          <div key={label} className="flex flex-wrap gap-x-6">
+            <dt className="text-muted w-32">{label}</dt>
+            <dd className="flex-[1_1_15rem] text-pretty">
+              <LinkedText text={text} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </DrawingSection>
   );
 }
 

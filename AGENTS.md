@@ -15,7 +15,7 @@ Next.js, and no page is rendered per request:
   every minute and keeps a copy in `DATA_DIR`. Routes get them from loaders
   (`PostSource` in `src/data/posts.ts`). The site must build and run without
   them.
-- Homelab and work history content lives in `src/data`; the machine drawings
+- Homelab, work history and side project content lives in `src/data`; the machine drawings
   and the work timeline are generated from it.
 - Colors are CSS variables in `src/global.css`, redefined there for dark mode.
 - Node.js version lives in `.node-version` (CI and Docker both read it).
