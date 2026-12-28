@@ -1,7 +1,10 @@
 import { Link } from "react-router";
 import { experiences, type Experience, type Role } from "../data/experience";
 
-const PX_PER_MONTH = 7;
+// --month is a month's height, set on the timeline. Phones get taller months
+// because their columns are narrow and the text wraps more.
+const tall = (months: number, extra = 0) =>
+  `calc(var(--month) * ${months} + ${extra}px)`;
 
 // Months since year 0, so spans are plain subtraction.
 function monthIndex(month: string): number {
@@ -20,7 +23,7 @@ const monthName = (month: string) =>
 // The top edge is the end of the build's month rather than the visitor's, so
 // hydration matches the prerendered markup.
 const top = monthIndex(__BUILD_MONTH__) + 1;
-const offset = (month: number) => (top - month) * PX_PER_MONTH;
+const offset = (month: number) => top - month;
 
 const startOf = (experience: Experience) =>
   monthIndex(experience.roles.at(-1)!.start);
@@ -36,13 +39,23 @@ const years = Array.from(
   { length: lastYear - firstYear + 1 },
   (_, i) => lastYear - i,
 );
-const height = offset(firstYear * 12) + 16;
+const height = tall(offset(firstYear * 12), 16);
 
 function roleDates(role: Role, isLatest: boolean): string {
   if (!isLatest) return `from ${monthName(role.start)}`;
   if (!role.end) return `since ${monthName(role.start)}`;
   return `${monthName(role.start)} to ${monthName(role.end)}`;
 }
+
+const shortMonthFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
+const shortMonth = (month: string) =>
+  `${shortMonthFormat.format(new Date(`${month}-01T00:00:00Z`))}\u00a0’${month.slice(2, 4)}`;
+
+const shortDates = ({ start, end }: Role) =>
+  `${shortMonth(start)} – ${end ? shortMonth(end) : "now"}`;
 
 function Entry({ experience }: { experience: Experience }) {
   const { company, shortName, description, link, own, roles } = experience;
@@ -51,9 +64,9 @@ function Entry({ experience }: { experience: Experience }) {
     <li
       className={`absolute inset-x-0 p-2.5 sm:px-4.5 sm:py-3.5 ${own ? "bg-accent text-white" : "bg-tint"}`}
       style={{
-        top: offset(endOf(experience)),
+        top: tall(offset(endOf(experience))),
         // The 2px keeps back-to-back jobs apart.
-        height: (endOf(experience) - startOf(experience)) * PX_PER_MONTH - 2,
+        height: tall(endOf(experience) - startOf(experience), -2),
       }}
     >
       <h3 className="text-xl leading-tight font-bold">
@@ -75,8 +88,10 @@ function Entry({ experience }: { experience: Experience }) {
       {roles.map((role, i) => (
         <p key={role.title} className="mt-1">
           {role.title}
-          {/* The year axis covers this on phones, where it wouldn't fit. */}
           <span className="max-sm:sr-only">, {roleDates(role, i === 0)}</span>
+          <span aria-hidden="true" className="block text-sm sm:hidden">
+            {shortDates(role)}
+          </span>
         </p>
       ))}
       <p className="mt-2.5 max-w-[25rem] max-lg:sr-only">{description}</p>
@@ -87,7 +102,7 @@ function Entry({ experience }: { experience: Experience }) {
 export default function Timeline() {
   return (
     <div
-      className="relative grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 text-base leading-snug"
+      className="relative grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 text-base leading-snug [--month:10px] sm:[--month:7px]"
       style={{ height }}
     >
       <div
@@ -98,7 +113,7 @@ export default function Timeline() {
           <span
             key={year}
             className="absolute -translate-y-1/2"
-            style={{ top: offset(year * 12) }}
+            style={{ top: tall(offset(year * 12)) }}
           >
             {year}
           </span>
