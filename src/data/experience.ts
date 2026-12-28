@@ -42,7 +42,7 @@ export const experiences: Experience[] = [
   {
     company: "Monitr",
     description:
-      "Watched stock at more than 200 retailers so ordinary people could buy a PS5.",
+      "Tracked thousands of products at more than 200 retailers, with restock alerts in under a second.",
     link: "/monitr",
     own: true,
     roles: [{ title: "Founder and CEO", start: "2021-10", end: "2023-06" }],
